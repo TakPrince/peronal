@@ -16,10 +16,11 @@ type AiSidebarProps = {
   onClose?: () => void;
 };
 
-const SUGGESTIONS = [
-  "Add a card 'Write API docs' to Backlog",
-  "Move 'Align roadmap themes' to In Progress",
-  "Change the details of card-3 to 'Drafted initial dashboard layout'",
+const STUDENT_PROMPTS = [
+  "Plan my study week for upcoming exams",
+  "Break down CS 101 Tree Project into tasks",
+  "Prepare a 3-day revision plan for MATH 201",
+  "Reschedule past due tasks to today",
 ];
 
 export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebarProps) => {
@@ -28,8 +29,8 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
-  const storageKey = `pm-main-chat-history-${username}`;
+
+  const storageKey = `student-companion-chat-history-${username}`;
 
   // Load chat history on mount
   useEffect(() => {
@@ -38,30 +39,28 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
       if (stored) {
         setMessages(JSON.parse(stored) as ChatMessage[]);
       } else {
-        // Initial assistant greeting
         setMessages([
           {
             role: "assistant",
-            content: `Hello ${username}! I'm your Project Management Assistant. I can add, edit, or move cards for you. Try clicking one of the suggestions below or type a command!`,
+            content: `Hello ${username}! 🎓 I'm your AI Study Companion. I can help you plan your week, break down assignments into sub-tasks, or create exam revision schedules!`,
           },
         ]);
       }
     } catch {
-      // Fallback if sessionStorage is blocked/malformed
+      // Fallback
     }
   }, [username, storageKey]);
 
-  // Save chat history to sessionStorage on updates
+  // Save chat history
   const saveMessages = (updatedMessages: ChatMessage[]) => {
     setMessages(updatedMessages);
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(updatedMessages));
     } catch {
-      // Silent catch if storage fails
+      // Silent catch
     }
   };
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     if (messagesEndRef.current?.scrollIntoView) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -69,9 +68,7 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
   }, [messages, isLoading]);
 
   const handleSendMessage = async (text: string) => {
-    if (!text.trim() || isLoading) {
-      return;
-    }
+    if (!text.trim() || isLoading) return;
 
     const cleanText = text.trim();
     setInput("");
@@ -90,13 +87,13 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
         body: JSON.stringify({
           username,
           message: cleanText,
-          history: messages.slice(1), // Exclude initial greeting from prompt history context
+          history: messages.slice(1),
         }),
       });
 
       if (!response.ok) {
         const errDetail = await response.json().catch(() => ({ detail: "Request failed" }));
-        throw new Error(errDetail.detail || "Unable to contact the AI assistant.");
+        throw new Error(errDetail.detail || "Unable to contact your AI Study Companion.");
       }
 
       const data = (await response.json()) as { reply: string; board: BoardData | null };
@@ -111,7 +108,7 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
         onBoardUpdate(data.board);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Error contacting the AI.";
+      const msg = err instanceof Error ? err.message : "Error contacting AI.";
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -127,29 +124,34 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
     setMessages([
       {
         role: "assistant",
-        content: `Chat history cleared. How can I help you manage your board now?`,
+        content: "Chat history cleared. What study goals shall we focus on next?",
       },
     ]);
     setError("");
   };
 
   return (
-    <div className="flex h-full w-full flex-col rounded-[24px] border border-[var(--stroke)] bg-white shadow-[var(--shadow)] overflow-hidden">
+    <div className="flex h-full w-full flex-col rounded-[24px] border border-[var(--border-light)] dark:border-gray-700 bg-white dark:bg-[#1A1A1E] shadow-2xl overflow-hidden transition-colors">
       {/* Header */}
-      <header className="flex items-center justify-between border-b border-[var(--stroke)] bg-[var(--surface)] px-6 py-4">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--navy-dark)]">
-            AI Assistant
-          </h2>
-          <span className="text-[10px] font-semibold text-[var(--primary-blue)]">
-            Active • openai/gpt-oss-120b
-          </span>
+      <header className="flex items-center justify-between border-b border-[var(--border-light)] dark:border-gray-800 bg-gradient-to-r from-amber-50/50 to-indigo-50/50 dark:from-amber-950/20 dark:to-indigo-950/20 px-5 py-3.5">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-sm shadow-sm">
+            🪄
+          </div>
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300">
+              AI Study Companion
+            </h2>
+            <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+              Proactive • openai/gpt-oss-120b
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleClearChat}
-            className="rounded px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--gray-text)] hover:text-[var(--secondary-purple)]"
+            className="rounded px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-300"
           >
             Clear
           </button>
@@ -157,7 +159,7 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
             <button
               type="button"
               onClick={onClose}
-              className="text-[var(--navy-dark)] hover:text-[var(--primary-blue)] transition p-1"
+              className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition p-1"
               aria-label="Minimize Chat"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
@@ -168,8 +170,8 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
         </div>
       </header>
 
-      {/* Messages scroll area */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-4">
+      {/* Messages list */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-gray-50/50 dark:bg-[#151518]">
         {messages.map((msg, index) => {
           const isUser = msg.role === "user";
           return (
@@ -178,10 +180,10 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-sm ${
                   isUser
-                    ? "bg-[var(--primary-blue)] text-white rounded-br-none"
-                    : "bg-[var(--surface)] text-[var(--navy-dark)] border border-[var(--stroke)] rounded-bl-none"
+                    ? "bg-indigo-600 text-white rounded-br-none"
+                    : "bg-white dark:bg-[#25252C] text-gray-800 dark:text-gray-100 border border-[var(--border-light)] dark:border-gray-700 rounded-bl-none"
                 }`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -191,17 +193,18 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
         })}
         {isLoading && (
           <div className="flex justify-start">
-            <div className="max-w-[85%] rounded-2xl rounded-bl-none bg-[var(--surface)] border border-[var(--stroke)] px-4 py-3 text-sm text-[var(--gray-text)]">
-              <span className="inline-flex gap-1">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--gray-text)]" style={{ animationDelay: "0ms" }} />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--gray-text)]" style={{ animationDelay: "150ms" }} />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--gray-text)]" style={{ animationDelay: "300ms" }} />
+            <div className="rounded-2xl rounded-bl-none bg-white dark:bg-[#25252C] border border-[var(--border-light)] dark:border-gray-700 px-4 py-3 text-xs text-gray-400">
+              <span className="inline-flex gap-1 items-center">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-500" style={{ animationDelay: "0ms" }} />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-500" style={{ animationDelay: "150ms" }} />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-500" style={{ animationDelay: "300ms" }} />
+                <span className="ml-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">AI is thinking...</span>
               </span>
             </div>
           </div>
         )}
         {error && (
-          <div className="rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-700">
+          <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
@@ -210,19 +213,19 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
 
       {/* Preset suggestions */}
       {messages.length <= 1 && !isLoading && (
-        <div className="px-5 py-2 space-y-2 border-t border-[var(--stroke)] bg-[var(--surface)]">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--gray-text)]">
-            Suggested Actions
+        <div className="px-4 py-2 space-y-1.5 border-t border-[var(--border-light)] dark:border-gray-800 bg-white dark:bg-[#1A1A1E]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            Suggested Study Actions
           </p>
-          <div className="flex flex-col gap-1.5">
-            {SUGGESTIONS.map((suggestion, idx) => (
+          <div className="flex flex-col gap-1">
+            {STUDENT_PROMPTS.map((prompt, idx) => (
               <button
                 key={idx}
                 type="button"
-                onClick={() => handleSendMessage(suggestion)}
-                className="text-left w-full border border-[var(--stroke)] bg-white rounded-lg px-3 py-2 text-xs text-[var(--navy-dark)] hover:border-[var(--primary-blue)] hover:text-[var(--primary-blue)] transition text-ellipsis overflow-hidden whitespace-nowrap"
+                onClick={() => handleSendMessage(prompt)}
+                className="text-left w-full border border-[var(--border-light)] dark:border-gray-700 bg-gray-50 dark:bg-[#25252C] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-300 transition truncate"
               >
-                {suggestion}
+                🪄 {prompt}
               </button>
             ))}
           </div>
@@ -235,19 +238,19 @@ export const AiSidebar = ({ username, board, onBoardUpdate, onClose }: AiSidebar
           e.preventDefault();
           handleSendMessage(input);
         }}
-        className="flex items-center border-t border-[var(--stroke)] p-3 bg-white"
+        className="flex items-center border-t border-[var(--border-light)] dark:border-gray-800 p-2.5 bg-white dark:bg-[#1A1A1E]"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask AI to make board updates..."
+          placeholder="Ask AI to plan, break down tasks..."
           disabled={isLoading}
-          className="flex-1 rounded-xl border border-[var(--stroke)] px-3.5 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)] disabled:bg-gray-50"
+          className="flex-1 rounded-xl border border-[var(--border-light)] dark:border-gray-700 bg-white dark:bg-[#25252C] px-3 py-2 text-xs text-gray-900 dark:text-gray-100 outline-none transition focus:border-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className="ml-2 rounded-xl bg-[var(--secondary-purple)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:brightness-95 disabled:cursor-not-allowed"
+          className="ml-2 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
         >
           Send
         </button>

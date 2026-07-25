@@ -174,3 +174,7 @@ cython_debug/
 
 .DS_Store
 
+# SQLite local database
+pm.db
+pm.db-journal
+

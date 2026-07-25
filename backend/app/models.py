@@ -4,7 +4,12 @@ from pydantic import BaseModel, Field
 class Card(BaseModel):
     id: str
     title: str
-    details: str
+    details: str = ""
+    subject: str | None = None
+    subjectColor: str | None = None
+    estimatedMinutes: int | None = None
+    dueDate: str | None = None
+    isAiGenerated: bool | None = False
 
 
 class Column(BaseModel):

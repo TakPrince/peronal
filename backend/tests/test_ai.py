@@ -83,7 +83,7 @@ def test_validate_and_sanitize_board_update_healing():
     
     # Insert new card missing id and details, only title is present
     updated_board["cards"][new_card_id] = {
-        "title": "Simple BBA Study Guide"
+        "title": "Simple CS Study Guide"
     }
     updated_board["columns"][0]["cardIds"].append(new_card_id)
     
@@ -93,7 +93,7 @@ def test_validate_and_sanitize_board_update_healing():
     # Assert card is healed
     healed_card = sanitized["cards"][new_card_id]
     assert healed_card["id"] == new_card_id
-    assert healed_card["title"] == "Simple BBA Study Guide"
+    assert healed_card["title"] == "Simple CS Study Guide"
     assert healed_card["details"] == ""
 
 
@@ -103,11 +103,11 @@ def test_process_ai_chat_truncated_json_extraction():
     from unittest.mock import patch
     
     truncated_response = (
-        '{ "reply": "I\'ve added a \'6th Grade Study Schedule\' card.", "board": { "columns": ['
+        '{ "reply": "I\'ve added a \'Study Schedule\' card.", "board": { "columns": ['
     )
     
     with patch("backend.app.ai.query_openrouter", return_value=truncated_response):
         res = process_ai_chat("mock message", [], {})
-        assert "6th Grade Study Schedule" in res["reply"]
-        assert "visual board could not be updated" in res["reply"]
+        assert "Study Schedule" in res["reply"]
+        assert "board could not be updated" in res["reply"]
         assert res["board"] is None

@@ -1,21 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --accent-yellow: #ecad0a;
-  --primary-blue: #209dd7;
-  --secondary-purple: #753991;
-  --navy-dark: #032147;
-  --gray-text: #888888;
-  --surface: #f7f8fb;
-  --surface-strong: #ffffff;
-  --stroke: rgba(3, 33, 71, 0.08);
-  --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+  /* Warm Apple / Notion / Linear Theme Tokens */
+  --bg-cream: #FBF9F5;
+  --bg-cream-dark: #121214;
+  --surface-glass-light: rgba(255, 255, 255, 0.78);
+  --surface-glass-dark: rgba(24, 24, 28, 0.78);
+  --border-light: rgba(0, 0, 0, 0.07);
+  --border-dark: rgba(255, 255, 255, 0.09);
+  
+  --text-main-light: #1A1A1E;
+  --text-main-dark: #F3F3F5;
+  --text-muted-light: #71717A;
+  --text-muted-dark: #A1A1AA;
+
+  /* Accent Colors */
+  --accent-amber: #F59E0B;
+  --accent-amber-light: #FEF3C7;
+  --accent-indigo: #6366F1;
+  --accent-indigo-light: #EEF2FF;
+  --accent-emerald: #10B981;
+  --accent-emerald-light: #ECFDF5;
+  --accent-rose: #F43F5E;
+  --accent-rose-light: #FFF1F2;
+  --accent-sky: #0EA5E9;
+  --accent-sky-light: #F0F9FF;
+
+  --navy-dark: #1E1B4B;
+  --stroke: rgba(0, 0, 0, 0.08);
+  --shadow-ambient: 0 20px 40px -15px rgba(0, 0, 0, 0.06);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
-@theme inline {
-  --color-background: var(--surface);
-  --color-foreground: var(--navy-dark);
-  --font-sans: var(--font-body);
+/* Dark Mode Theme */
+.dark {
+  --bg-cream: #121214;
+  --surface-glass-light: rgba(24, 24, 28, 0.82);
+  --text-main-light: #F3F3F5;
+  --text-muted-light: #A1A1AA;
+  --border-light: rgba(255, 255, 255, 0.1);
+  --stroke: rgba(255, 255, 255, 0.1);
+  --shadow-ambient: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -23,12 +48,49 @@
 }
 
 body {
-  background: var(--surface);
-  color: var(--navy-dark);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background-color: var(--bg-cream);
+  color: var(--text-main-light);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
   margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
 }
 
 .font-display {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "SF Pro Display", Inter, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--surface-glass-light);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.5);
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

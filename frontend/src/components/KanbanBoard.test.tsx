@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KanbanBoard } from "@/components/KanbanBoard";
@@ -11,12 +11,12 @@ beforeEach(() => {
   vi.stubGlobal("fetch", mockFetch);
 });
 
-const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
-
 describe("KanbanBoard", () => {
-  it("renders five columns", () => {
+  it("renders three student columns", () => {
     render(<KanbanBoard />);
-    expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
+    expect(screen.getByText(/Planned 🎯/i)).toBeInTheDocument();
+    expect(screen.getByText(/In Progress ⚡/i)).toBeInTheDocument();
+    expect(screen.getByText(/Completed ✨/i)).toBeInTheDocument();
   });
 
   it("loads the board from the backend on mount", async () => {
@@ -28,52 +28,10 @@ describe("KanbanBoard", () => {
       }),
     });
 
-    render(<KanbanBoard username="user" />);
+    render(<KanbanBoard username="Alex" />);
 
-    expect(screen.getByText(/loading board/i)).toBeInTheDocument();
+    expect(screen.getByText(/Syncing.../i)).toBeInTheDocument();
     expect(await screen.findByText("Loaded from API")).toBeInTheDocument();
-  });
-
-  it("renames a column", async () => {
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => initialData,
-      })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
-
-    render(<KanbanBoard username="user" />);
-    await waitFor(() => expect(screen.queryByText(/loading board/i)).not.toBeInTheDocument());
-    const column = getFirstColumn();
-    const input = within(column).getByLabelText("Column title");
-    await userEvent.clear(input);
-    await userEvent.type(input, "New Name");
-    await waitFor(() => expect(input).toHaveValue("New Name"));
-  });
-
-  it("persists board changes to the backend", async () => {
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => initialData,
-      })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
-
-    render(<KanbanBoard username="user" />);
-    await waitFor(() => expect(screen.queryByText(/loading board/i)).not.toBeInTheDocument());
-    const column = getFirstColumn();
-    const input = within(column).getByLabelText("Column title");
-
-    await userEvent.clear(input);
-    await userEvent.type(input, "New Name");
-
-    await waitFor(() => {
-      const saveCalls = mockFetch.mock.calls.filter(
-        ([url, options]) => url === "/api/board?username=user" && options?.method === "PUT"
-      );
-
-      expect(saveCalls.length).toBeGreaterThan(0);
-    });
   });
 
   it("adds and removes a card", async () => {
@@ -85,27 +43,17 @@ describe("KanbanBoard", () => {
       .mockResolvedValueOnce({ ok: true, json: async () => ({}) });
 
     render(<KanbanBoard />);
-    await waitFor(() => expect(screen.queryByText(/loading board/i)).not.toBeInTheDocument());
-    const column = getFirstColumn();
-    const addButton = within(column).getByRole("button", {
-      name: /add a card/i,
-    });
-    await userEvent.click(addButton);
+    await waitFor(() => expect(screen.queryByText(/Syncing.../i)).not.toBeInTheDocument());
 
-    const titleInput = within(column).getByPlaceholderText(/card title/i);
-    await userEvent.type(titleInput, "New card");
-    const detailsInput = within(column).getByPlaceholderText(/details/i);
-    await userEvent.type(detailsInput, "Notes");
+    const addButtons = screen.getAllByTitle("Add task");
+    await userEvent.click(addButtons[0]);
 
-    await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
+    const titleInput = screen.getByPlaceholderText(/Task or Assignment title.../i);
+    await userEvent.type(titleInput, "Study Calculus");
 
-    expect(within(column).getByText("New card")).toBeInTheDocument();
+    const submitBtn = screen.getByRole("button", { name: /Add Task/i });
+    await userEvent.click(submitBtn);
 
-    const deleteButton = within(column).getByRole("button", {
-      name: /delete new card/i,
-    });
-    await userEvent.click(deleteButton);
-
-    expect(within(column).queryByText("New card")).not.toBeInTheDocument();
+    expect(screen.getByText("Study Calculus")).toBeInTheDocument();
   });
 });

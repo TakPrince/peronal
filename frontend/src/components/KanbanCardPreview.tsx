@@ -4,17 +4,31 @@ type KanbanCardPreviewProps = {
   card: Card;
 };
 
-export const KanbanCardPreview = ({ card }: KanbanCardPreviewProps) => (
-  <article className="rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_18px_32px_rgba(3,33,71,0.16)]">
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
-          {card.title}
-        </h4>
-        <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">
-          {card.details}
-        </p>
+export const KanbanCardPreview = ({ card }: KanbanCardPreviewProps) => {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-indigo-300 bg-white p-4 shadow-xl ring-2 ring-indigo-500/20">
+      <div className="flex items-center justify-between">
+        {card.subject && (
+          <span
+            className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
+            style={{
+              backgroundColor: `${card.subjectColor || "#6366F1"}20`,
+              color: card.subjectColor || "#6366F1",
+            }}
+          >
+            {card.subject}
+          </span>
+        )}
+        {card.estimatedMinutes && (
+          <span className="text-[11px] font-medium text-gray-500">
+            ⏱️ {card.estimatedMinutes}m
+          </span>
+        )}
       </div>
+      <h3 className="text-sm font-semibold text-gray-900">{card.title}</h3>
+      {card.details && (
+        <p className="text-xs text-gray-500 line-clamp-2">{card.details}</p>
+      )}
     </div>
-  </article>
-);
+  );
+};

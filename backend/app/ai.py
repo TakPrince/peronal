@@ -27,7 +27,7 @@ def query_openrouter(messages: list[dict], model: str = MODEL_NAME, max_tokens: 
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
         "HTTP-Referer": "https://github.com/TakPrince/pm",
-        "X-Title": "Project Management MVP",
+        "X-Title": "Student Productivity Companion",
     }
 
     payload = {
@@ -57,36 +57,45 @@ def query_openrouter(messages: list[dict], model: str = MODEL_NAME, max_tokens: 
         raise AIError(f"Unexpected response structure from OpenRouter: {response.text}") from e
 
 
-SYSTEM_PROMPT = """You are a helpful Project Management Assistant for a Kanban board.
-The Kanban board has 5 columns:
-1. Backlog (id: "col-backlog")
-2. Discovery (id: "col-discovery")
-3. In Progress (id: "col-progress")
-4. Review (id: "col-review")
-5. Done (id: "col-done")
+SYSTEM_PROMPT = """You are a warm, encouraging, and highly intelligent AI Student Productivity Companion.
+Your job is to help students plan their week, break down assignments, schedule exam revision, prioritize deadlines, and stay focused.
 
-The user can ask you to create, edit, move, or delete cards.
+The student's Planner Board has 3 columns:
+1. Planned 🎯 (id: "col-planned")
+2. In Progress ⚡ (id: "col-progress")
+3. Completed ✨ (id: "col-completed")
+
 Here is the current board data:
 {board_json}
 
-Your response must be a single, valid JSON object with the following keys:
-1. "reply": A friendly, concise response text explaining what you did or answering the user's question.
-2. "board": If you made any changes to the board, provide the full updated board object (including columns and cards) matching the schema of the current board data. If you did NOT make any changes to the board, set "board" to null.
+Available Subject Tags & Colors:
+- CS 101 (#6366F1)
+- MATH 201 (#10B981)
+- LIT 105 (#F43F5E)
+- PHYS 202 (#0EA5E9)
+- HIST 110 (#F59E0B)
+- Personal (#8B5CF6)
+
+Your response MUST be a single, valid JSON object with the following keys:
+1. "reply": An encouraging, friendly, and concise response text explaining what you did or answering the student's question.
+2. "board": If you created, moved, edited, or deleted any cards, provide the full updated board object (including columns and cards) matching the board schema. If you did NOT make any changes to the board, set "board" to null.
 
 Style & Formatting Rules for the "reply" field:
-- Keep the response extremely brief, clean, and direct.
-- Avoid verbose greetings, long explanations, or repetitive concluding lines.
-- By default, provide a short 1-to-3 sentence answer unless the user explicitly requests a longer explanation or in-depth analysis.
-- Do NOT use any markdown formatting elements (such as bold asterisks `**`, headers `#`, backticks, or lists) in your response. Output only plain, natural, classic paragraph text.
-- For board mutations (creating, editing, moving, deleting), simply state what you did in one plain sentence (e.g. "I've added 'Write API docs' to the Backlog column.").
+- Keep the response brief, warm, and direct (1-3 sentences).
+- Do NOT use markdown formatting elements (such as bold `**`, headers `#`, backticks, or lists) in your reply string. Output only plain natural text.
+- For board mutations (e.g. breaking down an assignment into tasks), concisely summarize what you created or updated.
 
 Rules for board updates:
-- Do NOT change the column IDs or column structure. You can only move card IDs between columns' "cardIds" lists, add new card IDs to "cardIds" and to the "cards" dictionary, edit card details/titles in the "cards" dictionary, or delete card IDs.
-- For new cards, generate a unique ID starting with "card-" (e.g., "card-abc123").
-- Ensure every card object in the "cards" dictionary contains all three required fields: "id" (must match the dictionary key/ID), "title" (string), and "details" (string).
-- When creating or editing cards, keep card "title" very short (2-5 words) and "details" extremely brief (1-2 sentences maximum). Do NOT write long paragraphs, lists, or multi-day schedules inside card details.
+- Do NOT change column IDs or column structure ("col-planned", "col-progress", "col-completed").
+- For new cards, generate a unique ID starting with "card-" (e.g. "card-ai123").
+- Include optional fields for cards whenever possible:
+  - "subject": subject string (e.g. "CS 101")
+  - "subjectColor": hex color (e.g. "#6366F1")
+  - "estimatedMinutes": integer estimated study time in minutes (e.g. 45)
+  - "dueDate": string deadline (e.g. "Tomorrow 5 PM")
+  - "isAiGenerated": true
+- Keep card titles concise (2-6 words) and details practical (1-2 sentences).
 - Ensure all card IDs in "cardIds" lists exist in the "cards" dictionary, and vice versa.
-- Do NOT make up columns or change their order.
 """
 
 
@@ -136,16 +145,15 @@ def process_ai_chat(user_message: str, history: list[dict], board_data: dict) ->
             except Exception:
                 pass
             return {
-                "reply": f"{reply_str}\n\n(Note: The visual board could not be updated because the details generated by the AI were too long. Please try again with a shorter request.)",
+                "reply": f"{reply_str}\n\n(Note: The board could not be updated because the output was too long. Please try a slightly shorter request.)",
                 "board": None
             }
             
-        raise AIError("The AI assistant's response was truncated or invalid because the text was too long. Please try again with a shorter or simpler request.") from e
+        raise AIError("The AI companion's response was truncated or invalid because the text was too long. Please try again with a shorter or simpler request.") from e
 
 
 def validate_and_sanitize_board_update(current_board: dict, updated_board: dict) -> dict:
     """Validate that the AI's updated board schema matches our business constraints."""
-    # Pre-sanitize / heal missing card fields (id, details, title) to prevent Pydantic validation failures
     if isinstance(updated_board, dict) and "cards" in updated_board and isinstance(updated_board["cards"], dict):
         for card_id, card in updated_board["cards"].items():
             if isinstance(card, dict):
@@ -182,4 +190,3 @@ def validate_and_sanitize_board_update(current_board: dict, updated_board: dict)
             raise ValueError(f"Card ID '{cid}' exists in the cards dictionary but is not assigned to any column")
 
     return validated.model_dump()
-

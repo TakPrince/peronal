@@ -2,6 +2,11 @@ export type Card = {
   id: string;
   title: string;
   details: string;
+  subject?: string;
+  subjectColor?: string;
+  estimatedMinutes?: number;
+  dueDate?: string;
+  isAiGenerated?: boolean;
 };
 
 export type Column = {
@@ -15,58 +20,96 @@ export type BoardData = {
   cards: Record<string, Card>;
 };
 
+export const SUBJECT_OPTIONS = [
+  { name: "CS 101", color: "#6366F1" },   // Indigo
+  { name: "MATH 201", color: "#10B981" }, // Emerald
+  { name: "LIT 105", color: "#F43F5E" },  // Rose
+  { name: "PHYS 202", color: "#0EA5E9" }, // Sky
+  { name: "HIST 110", color: "#F59E0B" }, // Amber
+  { name: "Personal", color: "#8B5CF6" }, // Purple
+];
+
 export const initialData: BoardData = {
   columns: [
-    { id: "col-backlog", title: "Backlog", cardIds: ["card-1", "card-2"] },
-    { id: "col-discovery", title: "Discovery", cardIds: ["card-3"] },
+    {
+      id: "col-planned",
+      title: "Planned 🎯",
+      cardIds: ["card-1", "card-2", "card-3"],
+    },
     {
       id: "col-progress",
-      title: "In Progress",
+      title: "In Progress ⚡",
       cardIds: ["card-4", "card-5"],
     },
-    { id: "col-review", title: "Review", cardIds: ["card-6"] },
-    { id: "col-done", title: "Done", cardIds: ["card-7", "card-8"] },
+    {
+      id: "col-completed",
+      title: "Completed ✨",
+      cardIds: ["card-6", "card-7"],
+    },
   ],
   cards: {
     "card-1": {
       id: "card-1",
-      title: "Align roadmap themes",
-      details: "Draft quarterly themes with impact statements and metrics.",
+      title: "Algorithm Practice - Trees",
+      details: "Solve 3 binary search tree practice problems on LeetCode.",
+      subject: "CS 101",
+      subjectColor: "#6366F1",
+      estimatedMinutes: 45,
+      dueDate: "Today 5 PM",
+      isAiGenerated: true,
     },
     "card-2": {
       id: "card-2",
-      title: "Gather customer signals",
-      details: "Review support tags, sales notes, and churn feedback.",
+      title: "Eigenvalues Problem Set",
+      details: "Complete Problems 4 through 12 in Chapter 5.",
+      subject: "MATH 201",
+      subjectColor: "#10B981",
+      estimatedMinutes: 60,
+      dueDate: "Tomorrow",
     },
     "card-3": {
       id: "card-3",
-      title: "Prototype analytics view",
-      details: "Sketch initial dashboard layout and key drill-downs.",
+      title: "Outline Romanticism Essay",
+      details: "Draft thesis statement and 3 supporting paragraph quotes.",
+      subject: "LIT 105",
+      subjectColor: "#F43F5E",
+      estimatedMinutes: 30,
+      dueDate: "In 3 days",
     },
     "card-4": {
       id: "card-4",
-      title: "Refine status language",
-      details: "Standardize column labels and tone across the board.",
+      title: "Lab Report - Projectile Motion",
+      details: "Calculate uncertainties and format graph figures.",
+      subject: "PHYS 202",
+      subjectColor: "#0EA5E9",
+      estimatedMinutes: 90,
+      dueDate: "Today",
     },
     "card-5": {
       id: "card-5",
-      title: "Design card layout",
-      details: "Add hierarchy and spacing for scanning dense lists.",
+      title: "Review CS Midterm Flashcards",
+      details: "Run 20 spaced-repetition cards on sorting algorithms.",
+      subject: "CS 101",
+      subjectColor: "#6366F1",
+      estimatedMinutes: 20,
+      isAiGenerated: true,
     },
     "card-6": {
       id: "card-6",
-      title: "QA micro-interactions",
-      details: "Verify hover, focus, and loading states.",
+      title: "Submit Industrial Rev Response",
+      details: "Turned in 500-word response paper on Canvas.",
+      subject: "HIST 110",
+      subjectColor: "#F59E0B",
+      estimatedMinutes: 40,
+      dueDate: "Yesterday",
     },
     "card-7": {
       id: "card-7",
-      title: "Ship marketing page",
-      details: "Final copy approved and asset pack delivered.",
-    },
-    "card-8": {
-      id: "card-8",
-      title: "Close onboarding sprint",
-      details: "Document release notes and share internally.",
+      title: "Weekly Planning & Goal Sync",
+      details: "Organized study schedule and upcoming assignment deadlines.",
+      subject: "Personal",
+      subjectColor: "#8B5CF6",
+      estimatedMinutes: 15,
     },
   },
 };

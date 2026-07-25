@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from backend.app.database import (
-    DB_PATH,
     DEFAULT_BOARD_DATA,
     init_db,
     get_board,
@@ -76,8 +75,8 @@ def test_init_db_seeds_default_board(temp_db):
     board_data = json.loads(row[0])
     assert "columns" in board_data
     assert "cards" in board_data
-    assert len(board_data["columns"]) == 5
-    assert len(board_data["cards"]) == 8
+    assert len(board_data["columns"]) == 3
+    assert len(board_data["cards"]) == 7
 
 
 def test_get_board(temp_db):
@@ -85,42 +84,42 @@ def test_get_board(temp_db):
     board = get_board("user", temp_db)
 
     assert board == DEFAULT_BOARD_DATA
-    assert len(board["columns"]) == 5
-    assert len(board["cards"]) == 8
+    assert len(board["columns"]) == 3
+    assert len(board["cards"]) == 7
 
 
 def test_get_board_nonexistent_user(temp_db):
-    """Test that reading a board for a nonexistent user raises an error."""
+    """Test that reading a board for an empty username raises an error."""
     with pytest.raises(ValueError, match="No board found"):
-        get_board("nonexistent", temp_db)
+        get_board("", temp_db)
 
 
 def test_update_board(temp_db):
     """Test updating the board for a user."""
     board = get_board("user", temp_db)
 
-    board["columns"][0]["title"] = "Updated Backlog"
+    board["columns"][0]["title"] = "Updated Planned"
     updated = update_board("user", board, temp_db)
 
-    assert updated["columns"][0]["title"] == "Updated Backlog"
+    assert updated["columns"][0]["title"] == "Updated Planned"
 
     fetched = get_board("user", temp_db)
-    assert fetched["columns"][0]["title"] == "Updated Backlog"
+    assert fetched["columns"][0]["title"] == "Updated Planned"
 
 
 def test_update_board_nonexistent_user(temp_db):
-    """Test that updating a board for a nonexistent user raises an error."""
+    """Test that updating a board for an empty username raises an error."""
     with pytest.raises(ValueError, match="No board found"):
-        update_board("nonexistent", DEFAULT_BOARD_DATA, temp_db)
+        update_board("", DEFAULT_BOARD_DATA, temp_db)
 
 
 def test_board_data_validation():
     """Test that BoardData validates correctly."""
     board = BoardData(**DEFAULT_BOARD_DATA)
 
-    assert len(board.columns) == 5
-    assert len(board.cards) == 8
-    assert board.columns[0].title == "Backlog"
+    assert len(board.columns) == 3
+    assert len(board.cards) == 7
+    assert board.columns[0].title == "Planned 🎯"
 
 
 def test_board_data_invalid_structure():
